@@ -18,3 +18,15 @@ jobs:
       hash: ${{ needs.get_version.outputs.hash }}
       tag: ${{ needs.get_version.outputs.tag }}
       channel: ${{ needs.get_version.outputs.channel }}
+  # Registers each new release and its .ch5z with Portal, so the config tool can offer it
+  # as a touchpanel wrapper app (PepperDash/workflow-templates, docs/pepperdash-metadata-workflow.md)
+  metadata:
+    needs: [get_version, build_and_push]
+    if: needs.get_version.outputs.newVersion == 'true'
+    uses: PepperDash/workflow-templates/.github/workflows/pepperdash-metadata.yml@main
+    permissions:
+      contents: write   # attach pepperdash-metadata.json to the release
+      id-token: write   # GitHub OIDC token for Portal's UDM API
+    with:
+      tag: ${{ needs.get_version.outputs.tag }}
+      kind: touchpanelWrapper
